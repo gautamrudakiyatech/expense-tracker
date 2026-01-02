@@ -888,6 +888,10 @@ import {
 
 import { Expense, Member, ExpenseParticipant } from '../lib/firebase';
 
+import { updateDoc } from 'firebase/firestore';
+import { SummaryWithMonthPicker } from './SummaryWithMonthPicker';
+
+
 type ExpenseWithDetails = Expense & {
   paid_by_member: Member;
   created_by_member: Member;
@@ -967,8 +971,55 @@ export function Dashboard() {
     }
   }, []);
 
+//   const MEMBER_ID_MAP: Record<string, string> = {
+//   JcRe97dXC7M5WfTx4XaR7lXG8Gu2: '3nldQZKFO6T3QXi9GSeeExpKT3H3',
+//   nIa7wehiRdZV7ijloBaNa6qutz52: 'Wi4fkEwVmsgJeVl1aPVzuH0EdH63',
+//   s6pBuJJiIvOeHKji7mXg9bTXpah1: 'a0xUpgXBrGNUdQ3lAKBcF4s23TA2',
+//   DANThlEGC4O7pZ3WuQPKv3BpFL52: 'l3di6DamDwOWx22F5dCU2Qvbk812',
+// };
+
+
+// const runMemberIdMigration = async () => {
+//   const batch = writeBatch(db);
+
+//   // 🔹 Update expense_participants.member_id
+//   const partSnap = await getDocs(collection(db, 'expense_participants'));
+//   partSnap.docs.forEach((docSnap) => {
+//     const data = docSnap.data();
+//     const newMemberId = MEMBER_ID_MAP[data.member_id];
+//     if (newMemberId) {
+//       batch.update(docSnap.ref, {
+//         member_id: newMemberId,
+//       });
+//     }
+//   });
+
+//   // 🔹 Update expenses.paid_by & expenses.created_by
+//   const expSnap = await getDocs(collection(db, 'expenses'));
+//   expSnap.docs.forEach((docSnap) => {
+//     const data = docSnap.data();
+//     const updates: any = {};
+
+//     if (MEMBER_ID_MAP[data.paid_by]) {
+//       updates.paid_by = MEMBER_ID_MAP[data.paid_by];
+//     }
+
+//     if (MEMBER_ID_MAP[data.created_by]) {
+//       updates.created_by = MEMBER_ID_MAP[data.created_by];
+//     }
+
+//     if (Object.keys(updates).length > 0) {
+//       batch.update(docSnap.ref, updates);
+//     }
+//   });
+
+//   await batch.commit();
+//   console.log('✅ Member ID migration completed');
+// };
+
   useEffect(() => {
     fetchExpenses();
+    // runMemberIdMigration();
   }, [fetchExpenses]);
 
   // Get current month expenses
@@ -1218,9 +1269,13 @@ export function Dashboard() {
           />
         )}
 
-        {activeTab === 'summary' && (
+        {/* {activeTab === 'summary' && (
           <SummaryReport expenses={currentMonthExpenses} members={members} />
-        )}
+        )} */}
+        {activeTab === 'summary' && (
+        <SummaryWithMonthPicker expenses={expenses} members={members} />
+)}
+
       </main>
 
       {showAddForm && (
