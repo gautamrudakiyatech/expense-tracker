@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../lib/firebase';
 import { 
@@ -34,13 +34,19 @@ export function EditExpenseForm({ expense, onSuccess, onCancel, formatCurrency =
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const visibleMembers = useMemo(() => {
+    return members.filter(
+      (m) => !m.disabled || m.id === expense.paid_by || selectedParticipants.includes(m.id)
+    );
+  }, [members, expense.paid_by, selectedParticipants]);
+
   const handleSelectAll = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
-      setSelectedParticipants(members.map((m) => m.id));
+      setSelectedParticipants(visibleMembers.map((m) => m.id));
     } else {
       setSelectedParticipants([]);
     }
-  }, [members]);
+  }, [visibleMembers]);
 
   const toggleParticipant = useCallback((memberId: string) => {
     setSelectedParticipants((prev) =>
@@ -50,7 +56,7 @@ export function EditExpenseForm({ expense, onSuccess, onCancel, formatCurrency =
     );
   }, []);
 
-  const allSelected = selectedParticipants.length === members.length;
+  const allSelected = selectedParticipants.length === visibleMembers.length;
   const shareAmountNum = amount && selectedParticipants.length > 0
     ? parseFloat(amount) / selectedParticipants.length
     : 0;
@@ -206,7 +212,7 @@ export function EditExpenseForm({ expense, onSuccess, onCancel, formatCurrency =
               required
               className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
             >
-              {members.map((member) => (
+              {visibleMembers.map((member) => (
                 <option key={member.id} value={member.id}>
                   {member.name}
                 </option>
@@ -237,7 +243,7 @@ export function EditExpenseForm({ expense, onSuccess, onCancel, formatCurrency =
               </label>
 
               <div className="space-y-2 border-t-2 border-slate-200 pt-3 max-h-48 overflow-y-auto">
-                {members.map((member) => (
+                {visibleMembers.map((member) => (
                   <label
                     key={member.id}
                     className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors border-2 border-transparent hover:border-amber-200"

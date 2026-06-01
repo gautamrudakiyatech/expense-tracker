@@ -6,7 +6,6 @@ import {
   where, 
   orderBy, 
   doc, 
-  getDoc, 
   setDoc,
   QueryDocumentSnapshot 
 } from 'firebase/firestore';
@@ -22,6 +21,7 @@ export type Member = {
   name: string;
   email: string;
   created_at: string;
+  disabled?: boolean;
 };
 
 type AuthContextType = {

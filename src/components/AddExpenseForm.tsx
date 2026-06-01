@@ -315,10 +315,11 @@ export function AddExpenseForm({
 
   const todayIST = getTodayIST();
 
-  // Auto-check all members when form opens
+  // Auto-check all active members when form opens
   useEffect(() => {
     if (currentMember && members.length > 0) {
-      setSelectedParticipants(members.map(m => m.id));
+      const activeMembers = members.filter(m => !m.disabled);
+      setSelectedParticipants(activeMembers.map(m => m.id));
     } else if (currentMember) {
       refreshMembers();
     }
@@ -498,7 +499,7 @@ export function AddExpenseForm({
             </div>
 
             <div className="border-2 border-slate-200 rounded-lg p-4 max-h-64 overflow-y-auto">
-              {members.map((member) => (
+              {members.filter(m => !m.disabled).map((member) => (
                 <label
                   key={member.id}
                   className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer"

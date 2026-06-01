@@ -873,7 +873,6 @@ import {
 import { AddExpenseForm } from './AddExpenseForm';
 import { EditExpenseForm } from './EditExpenseForm';
 import { ExpenseList } from './ExpenseList';
-import { SummaryReport } from './SummaryReport';
 import { MonthArchive } from './MonthArchive'; // NEW COMPONENT
 import {
   Plus,
@@ -888,7 +887,6 @@ import {
 
 import { Expense, Member, ExpenseParticipant } from '../lib/firebase';
 
-import { updateDoc } from 'firebase/firestore';
 import { SummaryWithMonthPicker } from './SummaryWithMonthPicker';
 
 

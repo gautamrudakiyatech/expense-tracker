@@ -1,4 +1,4 @@
-import { Member, Expense, ExpenseParticipant, ExpenseWithDetails } from '../lib/firebase';
+import { Member, ExpenseWithDetails } from '../lib/firebase';
 import { Users, TrendingUp } from 'lucide-react';
 
 type SummaryReportProps = {
