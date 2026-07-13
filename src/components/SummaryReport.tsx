@@ -50,7 +50,17 @@ export function SummaryReport({ expenses, members }: SummaryReportProps) {
       summary.balance = summary.totalPaid - summary.totalOwed;
     });
 
-    return Array.from(summaries.values()).sort((a, b) => b.balance - a.balance);
+    return Array.from(summaries.values())
+      .filter((summary) => {
+        const member = members.find((m) => m.id === summary.memberId);
+        const hasActivity =
+          summary.totalPaid > 0.01 ||
+          summary.totalOwed > 0.01 ||
+          Math.abs(summary.balance) > 0.01;
+
+        return !member?.disabled || hasActivity;
+      })
+      .sort((a, b) => b.balance - a.balance);
   };
 
   const getMemberColorClass = (index: number): string => {

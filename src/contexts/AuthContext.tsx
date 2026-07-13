@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { 
   collection, 
   getDocs, 
@@ -40,6 +40,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentMember, setCurrentMember] = useState<Member | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const refreshMembers = useCallback(async () => {
+    try {
+      const q = query(collection(db, 'members'), orderBy('name'));
+      const snapshot = await getDocs(q);
+      const memberData = snapshot.docs.map((d: QueryDocumentSnapshot) => ({
+        id: d.id,
+        ...d.data()
+      })) as Member[];
+      setMembers(memberData);
+    } catch (error) {
+      console.error('Error refreshing members:', error);
+    }
+  }, []);
 
   // Sync auth state changes
   useEffect(() => {
@@ -87,19 +101,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return unsubscribe;
   }, []);
 
-  const refreshMembers = async () => {
-    try {
-      const q = query(collection(db, 'members'), orderBy('name'));
-      const snapshot = await getDocs(q);
-      const memberData = snapshot.docs.map((d: QueryDocumentSnapshot) => ({
-        id: d.id,
-        ...d.data()
-      })) as Member[];
-      setMembers(memberData);
-    } catch (error) {
-      console.error('Error refreshing members:', error);
-    }
-  };
 
   const login = async (email: string, password: string) => {
     try {
